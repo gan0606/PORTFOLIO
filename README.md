@@ -1,4 +1,4 @@
-# PORTFOLIO
+# Data Science Portfolio
 
 ## ポートフォリオ概要
 
@@ -9,13 +9,55 @@
 **100時間以内に2つの課題の分析、モデル構築、評価、施策提案および報告資料の作成を行いました。**
 
 なお、分析レポートは今回の転職活動に向けて再構成したものであり、Jupyter Notebookは分析当時のものを掲載しています。
+<table>
+  <tr>
+    <th width="50%">Task 1: Object Detection</th>
+    <th width="50%">Task 2: Time Series Analysis</th>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./figures/object_detection.jpg" width="100%" alt="YOLOv8による車両検出結果">
+    </td>
+    <td align="center" width="50%">
+      <img src="./figures/time_series_analysis.png" width="100%" alt="LightGBMによる人口流出数の予測結果">
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      YOLOv8による車両検出・交通量分析
+    </td>
+    <td align="center">
+      LightGBMによる人口流出数の予測・要因分析
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <b>YOLOv8</b>
+    </td>
+    <td align="center">
+      <b>LightGBM × SHAP</b>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="./task1/task1_object_detection_report.pdf">Report (PDF)</a>
+      |
+      <a href="./task1/notebook/">Source Code</a>
+    </td>
+    <td align="center">
+      <a href="./task2/task2_time_series_analysis_report.pdf">Report (PDF)</a>
+      |
+      <a href="./task2/notebook/">Source Code</a>
+    </td>
+  </tr>
+</table>
 
 ## プロジェクト一覧
 
 | プロジェクト | 分析テーマ | 主な使用技術 |
 |---|---|---|
-| Task 1：物体検出 | 渋谷スクランブル交差点の車両検出・交通量分析 | YOLOv8、PyTorch、pandas |
-| Task 2：時系列分析 | 広島県の人口流出要因分析・施策提案 | LightGBM、Random Forest、SHAP |
+| Task 1: Object Detection | 渋谷スクランブル交差点の車両検出・交通量分析 | YOLOv8、PyTorch、pandas |
+| Task 2: Time Series Analysis | 広島県の人口流出要因分析・施策提案 | LightGBM、Random Forest、SHAP |
 
 ### 分析レポート
 
@@ -24,8 +66,8 @@
 
 ### ソースコード
 
-- [Task 1：物体検出 Notebook](./task1/notebook/)
-- [Task 2：時系列分析 Notebook](./task2/notebook/)
+- [Task 1：Object Detection Notebook](./task1/notebook/)
+- [Task 2：Time Series Analysis Notebook](./task2/notebook/)
 
 ## 使用技術
 
@@ -46,6 +88,9 @@
 PORTFOLIO/
 ├── README.md
 ├── .gitignore
+├── figures/
+│   ├── object_detection.jpg
+│   └── time_series_analysis.png
 ├── task1/
 │   ├── task1_object_detection_report.pdf
 │   └── notebook/
@@ -79,6 +124,7 @@ PORTFOLIO/
 |---|---|
 | `README.md` | ポートフォリオの概要・分析内容・環境構築手順 |
 | `.gitignore` | Gitの管理対象外とするファイルの設定 |
+| `figures/` | 物体検出結果・時系列分析結果の画像 |
 | `task1/` | 物体検出・交通量分析の成果物 |
 | `task1/task1_object_detection_report.pdf` | 物体検出・交通量分析のレポート |
 | `task1/notebook/` | 物体検出・交通量分析のNotebook |
@@ -88,7 +134,7 @@ PORTFOLIO/
 
 ---
 
-## Task 1：物体検出・交通量分析
+## Task 1: Object Detection
 
 ### 課題名
 
@@ -133,14 +179,32 @@ PORTFOLIO/
 
 ### モデルの評価結果
 
-| 評価指標 | 試行1 | 試行2 |
-|---|---:|---:|
-| mAP@0.5 | 0.852 | 0.872 |
-| 最大F1-score | 0.82 | 0.84 |
+| 評価指標 | 試行1 | 試行2 | 試行3 |
+|---|---:|---:|---:|
+| mAP@0.5 | 0.852 | 0.872 | **0.884** |
+| 最大F1-score | 0.82 | **0.84** | **0.84** |
+| Confidence Threshold（最大F1時） | 0.539 | 0.115 | 0.499 |  
 
-追加ファインチューニングによって、物体検出モデルの性能改善を確認しました。
+3回の学習を通じて、mAP@0.5は0.852から0.884へと
+3.2ポイント改善しました。
 
-一方、二輪車の検出精度には改善の余地があり、訓練データの追加やデータ拡張を今後の改善策として検討しました。
+試行3では、全試行の中で最も高いmAP@0.5（0.884）を達成し、
+最大F1-scoreも0.84を維持しました。
+
+一方、二輪車（bike）の検出性能は他のクラスと比較して低く、
+訓練データの追加やデータ拡張を今後の改善策として検討しました。
+
+### 物体検出結果
+
+<p align="center">
+  <img src="./figures/object_detection.jpg" width="90%" alt="YOLOv8による車両検出結果">
+</p>
+
+<p align="center">
+  <em>Object Detection Results Using YOLOv8</em>
+</p>
+
+昼間・夜間の画像に対して、車両の種類、バウンディングボックスおよび信頼度を出力しています。
 
 ### 主な分析結果
 
@@ -249,7 +313,7 @@ print(torch.cuda.is_available())
 
 ---
 
-## Task 2：時系列分析・人口流出要因分析
+## Task 2: Time Series Analysis
 
 ### 課題名
 
@@ -301,6 +365,20 @@ print(torch.cuda.is_available())
 また、探索的データ分析やモデルの評価結果を踏まえ、特徴量の見直し、ラグ特徴量の追加、モデルの再構築を行いました。
 
 最終的には、機械学習モデルの予測性能だけでなく、SHAPによるモデルの解釈を通じて、人口流出に関連する要因の分析および施策の検討を行いました。
+
+### モデルの予測結果
+
+<p align="center">
+  <img src="./figures/time_series_analysis.png" width="100%" alt="LightGBMによる人口流出数の実測値と予測値の比較">
+</p>
+
+<p align="center">
+  <em>Actual vs. Predicted Values Using LightGBM</em>
+</p>
+
+LightGBMを用いて人口流出数を予測し、検証データにおける実測値と予測値を比較しました。
+
+全体的な変動傾向を捉えている一方で、人口流出数が大きく増加する一部のデータでは予測誤差が大きく、改善の余地があります。
 
 ### 主な分析結果
 
